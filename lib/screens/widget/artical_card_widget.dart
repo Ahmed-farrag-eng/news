@@ -1,14 +1,17 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:news/common/extensions/theme_extension.dart';
+import 'package:news/models/articles_model.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
-class NewsCardWidget extends StatelessWidget {
-  const NewsCardWidget({super.key});
-
+class ArticalCardWidget extends StatelessWidget {
+  const ArticalCardWidget({super.key, required this.articles});
+  final Articles articles;
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(8),
-      margin: EdgeInsets.symmetric(vertical: 8),
+      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: context.getTheme.scaffoldBackgroundColor,
@@ -20,15 +23,19 @@ class NewsCardWidget extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadiusGeometry.circular(16),
-            child: Image.network(
-              "https://letsenhance.io/static/73136da51c245e80edc6ccfe44888a99/396e9/MainBefore.jpg",
+            child: CachedNetworkImage(
+              imageUrl: articles.urlToImage ?? '',
               width: double.infinity,
               height: 220,
               fit: BoxFit.cover,
+              // alignment: Alignment.center,
+              placeholder: (context, url) =>
+                  Center(child: CircularProgressIndicator()),
+              errorWidget: (context, url, error) => Icon(Icons.broken_image),
             ),
           ),
           Text(
-            "40-year-old man falls 200 feet to his death while canyoneering at national park",
+            articles.title ?? '',
             style: context.getTextTheme.displayLarge!.copyWith(fontSize: 16),
           ),
           Row(
@@ -37,7 +44,7 @@ class NewsCardWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  "By : DANIEL NIEMANN Associated Press, MIKE CORDER Associated Press",
+                  articles.author ?? '',
                   style: TextStyle(
                     color: Color(0xffa0a0a0),
                     fontSize: 12,
@@ -46,7 +53,7 @@ class NewsCardWidget extends StatelessWidget {
                 ),
               ),
               Text(
-                "15 minutes ago",
+                timeago.format(DateTime.parse(articles.publishedAt ?? '')),
                 style: TextStyle(
                   color: Color(0xffa0a0a0),
                   fontSize: 12,
